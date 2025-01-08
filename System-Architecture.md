@@ -498,149 +498,266 @@ The `merkle_tree.py` file implements a Merkle tree, a data structure used for ef
 ### Functionality:
 
 The `network.py` file manages the peer-to-peer (P2P) networking for the blockchain, including node communication, data propagation, and network resilience through a gossip protocol.
-Interfaces:
-broadcast_message(message): Sends a message to all connected peers.
-handle_incoming_message(message, client_socket): Processes incoming messages from peers.
-accept_peers(): Accepts incoming peer connections and manages the peer list.
-sync_peers(): Synchronizes blockchain data with peers.
-add_peer(peer_address): Adds a new peer to the network.
-remove_peer(peer_address): Removes a peer from the network.
-Interactions:
-Node Management: Nodes use the P2P network to communicate, synchronize, and maintain the integrity of the blockchain.
-Blockchain Synchronization: Nodes exchange blocks and transactions to keep the blockchain consistent.
-Security:
-Genesis Block Verification: Nodes verify peers use the same genesis block to prevent network partitioning or tampering.
-Active Peer Monitoring: The network regularly checks the status of peers to ensure they are active and responsive.
-Structure:
-Peer Data: Peer data is securely stored in RocksDict, ensuring the network can re-establish connections after restarts.
 
-3.9 Transaction Management (blockchain/transaction.py)
-Functionality:
-The transaction.py file handles the creation, validation, and processing of transactions within the blockchain. It also manages transaction receipts and the inclusion of transactions in blocks.
-Interfaces:
-create_transaction(sender, recipient, amount, message=None, encryption_key=None): Creates a new transaction and adds it to the transaction pool.
-mint(identifier, amount): Mints new tokens and creates a transaction receipt.
-get_transaction(transaction_hash): Retrieves transaction details using its hash.
-calculate_gas_fee(transaction, message_length): Estimates the gas fee based on the transaction size and complexity.
-get_transaction_history(account_id, limit): Retrieves the transaction history for an account.
-Interactions:
-Account Management: Interacts with accounts to update balances and validate transactions.
-Blockchain Core: Validated transactions are added to the blockchain and included in blocks.
-P2P Network: Transactions are broadcast to peers for validation and inclusion in new blocks.
-Security:
-Transaction Validation: Transactions are validated to ensure authorization, proper signing, and sufficient balance.
-Encrypted Messaging: Messages within transactions can be encrypted using provided or auto-generated keys, ensuring privacy.
-Structure:
-Transaction Data: Transactions and receipts are securely stored using RocksDict, ensuring a verifiable record of blockchain activity.
+## Interfaces:
 
-3.10 Smart Contract Execution and State Management (blockchain/contract.py)
-Functionality:
-The contract.py file manages smart contract deployment, execution, and state persistence. It focuses on WebAssembly (WASM) smart contracts, allowing the blockchain to interact with contracts securely and efficiently.
-Interfaces:
-deploy_contract(contract_code, ...args): Deploys a new smart contract to the blockchain.
-execute_function(function_name, *args): Executes a specified function within a smart contract.
-save_state(key, value): Saves the state of a smart contract using RocksDict.
-load_state(key): Loads the state of a smart contract from RocksDict.
-estimate_gas_fee(operation_count): Estimates the gas fee for executing a contract function.
-Interactions:
-Blockchain Core: Smart contracts interact with the blockchain core for state changes and recording execution results.
-Account Management: Contracts can query and modify account states as part of their execution.
-Transaction Management: Contracts can participate in transactions, affecting balances and state.
-Security:
-Permission Checking: Ensures that only authorized entities can execute sensitive contract functions.
-State Persistence: Contract states are securely stored in RocksDict, ensuring consistency and tamper resistance.
-Structure:
-Smart Contract Data: Contract state and execution data are securely stored in RocksDict, ensuring reliability and security.
+`broadcast_message(message)`: Sends a message to all connected peers.
 
-3.11 Server and API Layer (server.py)
-Functionality:
-The server.py file provides a RESTful API for interacting with the blockchain. It handles requests for account management, node management, transaction processing, and blockchain synchronization. The server runs on Flask, providing endpoints for various blockchain operations.
-Interfaces:
-Account Management:
-/account/new: Creates a new account.
-/accounts: Lists all accounts.
-Node Management:
-/node/create: Creates a new node.
-/nodes: Lists all nodes.
-Transaction Management:
-/transaction: Creates a new transaction.
-/transaction/<hash>: Retrieves a transaction by its hash.
-/mint: Mints new tokens.
-Blockchain Management:
-/mine: Triggers manual mining of a new block.
-/blockchain: Retrieves the entire blockchain.
-/block/<int:block_index>: Retrieves a block by its index.
-/sync: Synchronizes the blockchain with peers.
-Peer Management:
-/peer/add: Adds a new peer.
-/peer/remove: Removes a peer.
-Interactions:
-Blockchain Core: The server interfaces with the blockchain core to process requests and retrieve blockchain data.
-Account and Node Management: Handles API requests related to account creation, node registration, and more.
-P2P Network: The server coordinates blockchain synchronization and peer management through API endpoints.
-Security:
-Authentication: Ensures that sensitive operations like minting tokens or registering nodes require proper authentication.
-Encryption: Uses secure communication channels to protect API requests and responses.
-Structure:
-Flask Server: Runs the REST API, providing an accessible interface for interacting with the blockchain.
+`handle_incoming_message(message, client_socket)`: Processes incoming messages from peers.
 
-3.12 Configuration Management (config/settings.py)
-Functionality:
-The settings.py file handles configuration settings for the blockchain server, such as IP addresses, ports, network IDs, and various other parameters that can be dynamically adjusted during deployment or operation.
-Interfaces:
-update_config(...): Allows dynamic updating of configuration settings, such as IP address, port, network ID, and block time.
-Config Class: Provides a centralized configuration model that other components reference for settings.
-Interactions:
-Server Initialization: The settings.py file is referenced during server initialization to configure the network environment.
-Blockchain Core: Provides parameters such as block time and gas fee multiplier, influencing blockchain operations.
-Networking: Configures P2P networking parameters like maximum peers and timeouts.
-Security:
-Centralized Configuration: Ensures that settings are consistently applied across blockchain components.
-Environment Variables: Allows sensitive data, such as encryption keys, to be set using environment variables to avoid hardcoding.
-Structure:
-Config Class: Encapsulates all configuration parameters, providing a single source of truth for the blockchain's environment.
+`accept_peers()`: Accepts incoming peer connections and manages the peer list.
 
-3.13 Database Management (blockchain/database.py)
-Functionality:
-The database.py file provides an abstraction layer for interacting with RocksDict (which uses RocksDB under the hood). It manages database operations for transactions, accounts, blocks, nodes, and contract states.
-Interfaces:
-save_transaction(hash, transaction_data): Saves a transaction in the database.
-get_transaction(hash): Retrieves a transaction using its hash.
-save_account(account_id, account_data): Stores account details in the database.
-get_account(account_id): Retrieves account details from the database.
-save_block(block_index, block_data): Saves a block in the database.
-get_block(block_index): Retrieves a block using its index.
-close(): Closes the active database connection.
-Interactions:
-Blockchain Core: Stores and retrieves data for blocks, transactions, and accounts.
-Account Management: Stores and retrieves account-related data.
-Transaction Management: Stores and retrieves transaction data and receipts.
-Security:
-RocksDict: Ensures high-performance, key-value data management with integrity checks.
-Data Persistence: Data is securely stored using RocksDict, ensuring it is retrievable even after restarts.
-Structure:
-RocksDict: RocksDB-backed storage ensures scalability, high performance, and data integrity for the blockchain's core data.
+`sync_peers()`: Synchronizes blockchain data with peers.
+
+`add_peer(peer_address)`: Adds a new peer to the network.
+
+`remove_peer(peer_address)`: Removes a peer from the network.
+
+### Interactions:
+
+**Node Management:** Nodes use the P2P network to communicate, synchronize, and maintain the integrity of the blockchain.
+
+**Blockchain Synchronization:** Nodes exchange blocks and transactions to keep the blockchain consistent.
+
+### Security:
+
+`Genesis Block Verification:` Nodes verify peers use the same genesis block to prevent network partitioning or tampering.
+
+`Active Peer Monitoring:` The network regularly checks the status of peers to ensure they are active and responsive.
+
+### Structure:
+
+**Peer Data:** Peer data is securely stored in RocksDict, ensuring the network can re-establish connections after restarts.
+
+## 3.9 Transaction Management (`blockchain/transaction.py`)
+### Functionality:
+
+The `transaction.py` file handles the creation, validation, and processing of transactions within the blockchain. It also manages transaction receipts and the inclusion of transactions in blocks.
+
+### Interfaces:
+
+`create_transaction(sender, recipient, amount, message=None, encryption_key=None)`: Creates a new transaction and adds it to the transaction pool.
+
+`mint(identifier, amount)`: Mints new tokens and creates a transaction receipt.
+
+`get_transaction(transaction_hash)`: Retrieves transaction details using its hash.
+
+`calculate_gas_fee(transaction, message_length)`: Estimates the gas fee based on the transaction size and complexity.
+
+`get_transaction_history(account_id, limit)`: Retrieves the transaction history for an account.
+
+### Interactions:
+
+**Account Management:** Interacts with accounts to update balances and validate transactions.
+
+**Blockchain Core:** Validated transactions are added to the blockchain and included in blocks.
+
+**P2P Network:** Transactions are broadcast to peers for validation and inclusion in new blocks.
+
+### Security:
+
+**Transaction Validation:** Transactions are validated to ensure authorization, proper signing, and sufficient balance.
+
+**Encrypted Messaging:** Messages within transactions can be encrypted using provided or auto-generated keys, ensuring privacy.
+
+### Structure:
+
+**Transaction Data:** Transactions and receipts are securely stored using RocksDict, ensuring a verifiable record of blockchain activity.
+
+## 3.10 Smart Contract Execution and State Management (`blockchain/contract.py`)
+### Functionality:
+
+The `contract.py` file manages smart contract deployment, execution, and state persistence. It focuses on WebAssembly (WASM) smart contracts, allowing the blockchain to interact with contracts securely and efficiently.
+
+### Interfaces:
+
+`deploy_contract(contract_code, ...args)`: Deploys a new smart contract to the blockchain.
+
+`execute_function(function_name, *args)`: Executes a specified function within a smart contract.
+
+`save_state(key, value)`: Saves the state of a smart contract using RocksDict.
+
+`load_state(key)`: Loads the state of a smart contract from RocksDict.
+
+`estimate_gas_fee(operation_count)`: Estimates the gas fee for executing a contract function.
+
+### Interactions:
+
+**Blockchain Core:** Smart contracts interact with the blockchain core for state changes and recording execution results.
+
+**Account Management:** Contracts can query and modify account states as part of their execution.
+
+**Transaction Management:** Contracts can participate in transactions, affecting balances and state.
+
+### Security:
+
+**Permission Checking:** Ensures that only authorized entities can execute sensitive contract functions.
+
+**State Persistence:** Contract states are securely stored in RocksDict, ensuring consistency and tamper resistance.
+
+### Structure:
+
+**Smart Contract Data:** Contract state and execution data are securely stored in RocksDict, ensuring reliability and security.
+
+## 3.11 Server and API Layer (`server.py`)
+
+### Functionality:
+
+The `server.py` file provides a RESTful API for interacting with the blockchain. It handles requests for account management, node management, transaction processing, and blockchain synchronization. The server runs on Flask, providing endpoints for various blockchain operations.
+
+### Interfaces:
+
+**Account Management:**
+
+`/account/new`: Creates a new account.
+
+`/accounts`: Lists all accounts.
+
+**Node Management:**
+
+`/node/create`: Creates a new node.
+
+`/nodes`: Lists all nodes.
+
+**Transaction Management:**
+
+`/transaction`: Creates a new transaction.
+
+`/transaction/<hash>`: Retrieves a transaction by its hash.
+
+`/mint`: Mints new tokens.
+
+**Blockchain Management:**
+
+`/mine`: Triggers manual mining of a new block.
+
+`/blockchain`: Retrieves the entire blockchain.
+
+`/block/<int:block_index>`: Retrieves a block by its index.
+
+`/sync`: Synchronizes the blockchain with peers.
+
+**Peer Management:**
+
+`/peer/add`: Adds a new peer.
+
+`/peer/remove`: Removes a peer.
+
+### Interactions:
+
+**Blockchain Core:** The server interfaces with the blockchain core to process requests and retrieve blockchain data.
+
+**Account and Node Management:** Handles API requests related to account creation, node registration, and more.
+
+**P2P Network:** The server coordinates blockchain synchronization and peer management through API endpoints.
+
+### Security:
+
+**Authentication:** Ensures that sensitive operations like minting tokens or registering nodes require proper authentication.
+
+**Encryption:** Uses secure communication channels to protect API requests and responses.
+
+### Structure:
+
+**Flask Server:** Runs the REST API, providing an accessible interface for interacting with the blockchain.
+
+## 3.12 Configuration Management (`config/settings.py`)
+### Functionality:
+
+The `settings.py` file handles configuration settings for the blockchain server, such as IP addresses, ports, network IDs, and various other parameters that can be dynamically adjusted during deployment or operation.
+
+### Interfaces:
+
+`update_config(...)`: Allows dynamic updating of configuration settings, such as IP address, port, network ID, and block time.
+
+**Config Class:** Provides a centralized configuration model that other components reference for settings.
+
+### Interactions:
+
+**Server Initialization:** The `settings.py` file is referenced during server initialization to configure the network environment.
+
+**Blockchain Core:** Provides parameters such as block time and gas fee multiplier, influencing blockchain operations.
+
+**Networking:** Configures P2P networking parameters like maximum peers and timeouts.
+
+### Security:
+
+**Centralized Configuration:** Ensures that settings are consistently applied across blockchain components.
+
+**Environment Variables:** Allows sensitive data, such as encryption keys, to be set using environment variables to avoid hardcoding.
 
 
+### Structure:
+
+**Config Class:** Encapsulates all configuration parameters, providing a single source of truth for the blockchain's environment.
+
+## 3.13 Database Management (`blockchain/database.py)`
+### Functionality:
+
+The `database.py` file provides an abstraction layer for interacting with RocksDict (which uses RocksDB under the hood). It manages database operations for transactions, accounts, blocks, nodes, and contract states.
+
+### Interfaces:
+
+`save_transaction(hash, transaction_data)`: Saves a transaction in the database.
+
+`get_transaction(hash)`: Retrieves a transaction using its hash.
+
+`save_account(account_id, account_data)`: Stores account details in the database.
+
+`get_account(account_id)`: Retrieves account details from the database.
+
+`save_block(block_index, block_data)`: Saves a block in the database.
+
+`get_block(block_index)`: Retrieves a block using its index.
+
+`close()`: Closes the active database connection.
+
+### Interactions:
+
+**Blockchain Core:** Stores and retrieves data for blocks, transactions, and accounts.
+
+**Account Management:** Stores and retrieves account-related data.
+
+**Transaction Management:** Stores and retrieves transaction data and receipts.
+
+### Security:
+
+**RocksDict: **Ensures high-performance, key-value data management with integrity checks.
+
+**Data Persistence:** Data is securely stored using RocksDict, ensuring it is retrievable even after restarts.
+
+### Structure:
+
+**RocksDict:** RocksDB-backed storage ensures scalability, high performance, and data integrity for the blockchain's core data.
 
 
-4. API Reference
+# 4. API Reference
 This section details the available API endpoints and commands for interacting with the Teserex Blockchain through the server. Each command includes a description, a sample curl request where applicable, and information on how to interact with the system.
 
-4.1 Genesis Block Management
-genesis edit
-Description: Edit the genesis block parameters (such as network_id, block_time, or gas_fee_multiplier).
-Endpoint: N/A (managed via configuration file).
-Example: Edit the genesis block through config updates.
-genesis view
-Description: View the current genesis block.
-Endpoint: N/A (retrieve the block directly from data storage or through a query in the database).
-Example: View the genesis block in the genesis_block.json file.
+## 4.1 Genesis Block Management
+`genesis edit`
 
-4.2 Account Management
-account new
-Description: Create a new account with a password, name, and organization ID.
-Endpoint: /account/new
+_Description:_ Edit the genesis block parameters (such as `network_id`, `block_time`, or `gas_fee_multiplier`).
+
+_Endpoint:_ N/A (managed via configuration file).
+
+_Example:_ Edit the genesis block through config updates.
+
+`genesis view`
+
+_Description:_ View the current genesis block.
+
+_Endpoint:_ N/A (retrieve the block directly from data storage or through a query in the database).
+
+_Example:_ View the genesis block in the `genesis_block.json` file.
+
+## 4.2 Account Management
+**`account new`**
+
+_Description:_ Create a new account with a password, name, and organization ID.
+
+Endpoint: `/account/new`
+```
 Method: POST
 Sample curl:
 
@@ -651,42 +768,63 @@ curl -X POST http://192.168.3.108:5001/account/new \
       "name": "root",
       "org_id": "teserex"
     }'
+```
 
-account list
-Description: List all accounts in the blockchain.
-Endpoint: /accounts
+**`account list`**
+
+`Description: `List all accounts in the blockchain.
+Endpoint: `/accounts`
+```
 Method: GET
 Sample curl:
 
 curl -X GET http://192.168.3.108:5001/accounts
+```
 
-account balance
-Description: View the balance of an account.
-Endpoint: N/A
-Example: Use the appropriate database query to retrieve account balance.
-account delete
-Description: Remove an account from the blockchain.
-Endpoint: N/A
-Example: Implement removal through a secure request or administrative command.
+**`account balance`**
 
-4.3 Permission Management
-permission add
-Description: Add a specific permission to an account.
-Endpoint: N/A
-Example: Modify permissions using the permission manager.
-permission update
-Description: Refresh the permissions for all roles based on the system defaults or configuration file.
-Endpoint: /permission/refresh
+_Description:_ View the balance of an account.
+
+_Endpoint:_ N/A
+
+_Example:_ Use the appropriate database query to retrieve account balance.
+
+**`account delete`**
+
+_Description:_ Remove an account from the blockchain.
+
+_Endpoint:_ N/A
+
+_Example:_ Implement removal through a secure request or administrative command.
+
+## 4.3 Permission Management
+
+**`permission add`**
+
+_Description:_ Add a specific permission to an account.
+
+_Endpoint:_ N/A
+
+_Example:_ Modify permissions using the permission manager.
+
+**`permission update`**
+
+_Description:_ Refresh the permissions for all roles based on the system defaults or configuration file.
+
+_Endpoint:_ `/permission/refresh`
+```
 Method: POST
 Sample curl:
 
 curl -X POST http://192.168.3.108:5001/permission/refresh
+```
+## 4.4 Node Management
+**`node new`**
 
+_Description:_ Create a new node with a specified type, password, name, and role.
 
-4.4 Node Management
-node new
-Description: Create a new node with a specified type, password, name, and role.
-Endpoint: /node/create
+_Endpoint:_ `/node/create`
+```
 Method: POST
 Sample curl:
 
@@ -700,25 +838,34 @@ curl -X POST http://192.168.3.108:5001/node/create \
 	“Authenticating_Account”: “root”,
 	“Authenticating_acc_pass”: “toor”
     }'
+```
 
-node register
-Description: Register an existing node on the network using its identifier and authentication details.
-Endpoint: N/A
-Example: Use the permission manager to register nodes securely.
-node list
-Description: List all nodes currently registered on the blockchain network.
-Endpoint: /nodes
+**`node register`**
+
+_Description:_ Register an existing node on the network using its identifier and authentication details.
+
+_Endpoint:_ N/A
+
+_Example:_ Use the permission manager to register nodes securely.
+
+**`node list`**
+
+_Description:_ List all nodes currently registered on the blockchain network.
+
+_Endpoint:_ /nodes
+```
 Method: GET
 Sample curl:
 
 curl -X GET http://192.168.3.108:5001/nodes
+```
+## 4.5 Token Management
+**`mint`**
 
+_Description:_ Mint new tokens to a specified account.
 
-
-4.5 Token Management
-mint
-Description: Mint new tokens to a specified account.
-Endpoint: /mint
+_Endpoint:_ `/mint`
+```
 Method: POST
 Sample curl:
 
@@ -729,10 +876,14 @@ curl -X POST http://192.168.3.108:5001/mint \
       "amount": 1000,
       "password": "toor"
     }'
+```
 
-send
-Description: Send tokens from one account to another, with an optional encrypted message.
-Endpoint: /transaction
+**`send`**
+
+_Description:_ Send tokens from one account to another, with an optional encrypted message.
+
+_Endpoint:_ `/transaction`
+```
 Method: POST
 Sample curl:
 
@@ -746,39 +897,56 @@ curl -X POST http://192.168.3.108:5001/transaction \
       "password": "toor",
       "encryption_key": "your-encryption-key"
     }'
+```
 
+## 4.6 Blockchain Management
+**`blockchain`**
 
-4.6 Blockchain Management
-blockchain
-Description: View the entire blockchain.
-Endpoint: /blockchain
+_Description:_ View the entire blockchain.
+
+_Endpoint:_ `/blockchain`
+```
 Method: GET
 Sample curl:
 
 curl -X GET http://192.168.3.108:5001/blockchain
+```
 
-transaction <hash>
-Description: View the details of a specific transaction by its hash.
-Endpoint: /transaction/<hash>
+**`transaction <hash>`**
+
+_Description:_ View the details of a specific transaction by its hash.
+
+_Endpoint:_ `/transaction/<hash>`
+```
 Method: GET
 Sample curl:
 
 curl -X GET http://192.168.3.108:5001/transaction/<hash>
+```
+## 4.7 Encryption & Decryption
+**`decode`**
 
-4.7 Encryption & Decryption
-decode
-Description: Decode an encrypted message using the provided encryption key.
-Endpoint: N/A
-Example: Decrypt transaction messages using a secure method like Fernet encryption.
+_Description:_ Decode an encrypted message using the provided encryption key.
 
-4.8 Smart Contract Management
-contract register
-Description: Register a smart contract on the blockchain.
-Endpoint: N/A
-Example: Deploy contracts through the SmartContractManager.
-contract execute
-Description: Execute a function of a smart contract.
-Endpoint: /contract/execute
+_Endpoint:_ N/A
+
+_Example:_ Decrypt transaction messages using a secure method like Fernet encryption.
+
+## 4.8 Smart Contract Management
+**`contract register`**
+
+_Description:_ Register a smart contract on the blockchain.
+
+_Endpoint:_ N/A
+
+_Example:_ Deploy contracts through the SmartContractManager.
+
+**`contract execute`**
+
+_Description:_ Execute a function of a smart contract.
+
+_Endpoint:_ `/contract/execute`
+```
 Method: POST
 Sample curl:
 
@@ -789,16 +957,23 @@ curl -X POST http://192.168.3.108:5001/contract/execute \
       "function_name": "executeAction",
       "args": ["arg1", "arg2"]
     }'
+```
 
-contract check
-Description: Check the status or details of a smart contract.
-Endpoint: N/A
-Example: Retrieve contract status by querying contract storage.
+**`contract check`**
 
-4.9 Peer Management
-peer add
-Description: Add a new peer to the network.
-Endpoint: /peer/add
+_Description:_ Check the status or details of a smart contract.
+
+_Endpoint:_ N/A
+
+_Example:_ Retrieve contract status by querying contract storage.
+
+## 4.9 Peer Management
+**`peer add`**
+
+_Description:_ Add a new peer to the network.
+
+_Endpoint:_ `/peer/add`
+```
 Method: POST
 Sample curl:
 
@@ -807,10 +982,14 @@ curl -X POST http://192.168.3.108:5001/peer/add \
 -d '{
       "address": "peer_address"
     }'
+```
 
-peer remove
-Description: Remove a peer from the network.
-Endpoint: /peer/remove
+**`peer remove`**
+
+_Description:_ Remove a peer from the network.
+
+_Endpoint:_ `/peer/remove`
+```
 Method: POST
 Sample curl:
 
@@ -819,15 +998,17 @@ curl -X POST http://192.168.3.108:5001/peer/remove \
 -d '{
       "address": "peer_address"
     }'
+```
+## 4.10 Blockchain Synchronization
+**`sync`**
 
+_Description:_ Synchronize the blockchain with peers on the network.
 
-4.10 Blockchain Synchronization
-sync
-Description: Synchronize the blockchain with peers on the network.
-Endpoint: /sync
+_Endpoint:_ `/sync`
+```
 Method: POST
 Sample curl:
 
 curl -X POST http://192.168.3.108:5001/sync
-
+```
 
