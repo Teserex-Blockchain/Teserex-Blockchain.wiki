@@ -1,16 +1,24 @@
 ## File structure
 
-teserex_blockchain/
-├── blockchain.py            # Main blockchain implementation
-├── functions/               # Directory for functions
-│   ├── account_creation_function.py
-│   ├── account_management_function.py
-│   ├── transaction_function.py
-├── contracts/               # Directory for smart contracts
-├── cert.pem                 # SSL Certificate
-├── key.pem                  # SSL Key
-├── requirements.txt         # Dependencies
-├── setup.sh                 # Installation script
+`teserex_blockchain/`
+
+`├── blockchain.py            # Main blockchain implementation`
+
+`├── functions/               # Directory for functions`
+
+`│   ├── account_creation_function.py`
+`│   ├── account_management_function.py`
+`│   ├── transaction_function.py`
+
+`├── contracts/               # Directory for smart contracts`
+
+`├── cert.pem                 # SSL Certificate`
+
+`├── key.pem                  # SSL Key`
+
+`├── requirements.txt         # Dependencies`
+
+`├── setup.sh                 # Installation script`
 
 
 ## Database: 
