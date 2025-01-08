@@ -22,7 +22,7 @@
 
 
 ## Database: 
-RocksDB with a Merkle tree and encryption at rest is a good choice for performance and security. No major changes needed here.
+RocksDB with a Merkle tree and encryption at rest for performance and security.
 
 ## Consensus (Proof of Authority - PoA):
 ### Validators:
