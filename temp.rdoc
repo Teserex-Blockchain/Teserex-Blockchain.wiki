@@ -1,0 +1,393 @@
+
+Teserex Blockchain: Complete Documentation
+Table of Contents
+1.	[Introduction](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#introduction)
+2.	[System Architecture](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#system-architecture)
+o	[High-Level Goals & Design Principles](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#high-level-goals--design-principles)
+o	[Core Components](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#core-components)
+o	[Data Flow & Transaction Lifecycle](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#data-flow--transaction-lifecycle)
+o	[Smart Contracts & Host Functions](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#smart-contracts--host-functions)
+o	[Consensus & Networking](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#consensus--networking)
+o	[Where to Extend or Integrate](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#where-to-extend-or-integrate)
+3.	[Installation and Setup](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#installation-and-setup)
+o	[Requirements](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#requirements)
+o	[Quick Steps](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#quick-steps)
+o	[Set Up Python Environment](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#set-up-python-environment)
+o	[Run the Node](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#run-the-node)
+o	[requirements.txt](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#requirementstxt)
+4.	[Code Organization & Structure](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#code-organization--structure)
+o	[Folder Layout](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#folder-layout)
+o	[High-Level Roles](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#high-level-roles)
+5.	[Current Functionality & User Flow](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#current-functionality--user-flow)
+o	[Core Features](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#core-features)
+o	[Example User Flow (Sending Tokens)](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#example-user-flow-sending-tokens)
+o	[Example User Flow (Buy File Contract)](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#example-user-flow-buy-file-contract)
+o	[Security Measures](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#security-measures)
+6.	[API Calls](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#api-calls)
+7.	[Future Development](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#future-development)
+8.	[Bug Reporting](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#bug-reporting)
+9.	[Summary](https://github.com/Teserex-Blockchain/Teserex-Blockchain/wiki/_new#summary)
+________________________________________
+Introduction
+Page Name: Home (or Introduction)
+Vision and Overview
+Teserex Blockchain is an open-source, permissioned blockchain built to demonstrate:
+•	Proof of Authority (PoA) consensus with high throughput.
+•	Hybrid on-/off-chain data storage for account metadata and large files.
+•	WASM Smart Contracts (using Wasmtime) for custom logic.
+•	Dashboard-driven user flow for creating accounts, sending transactions, and deploying contracts.
+Why Teserex?
+•	Permissioned, yet flexible: Built with Python for easier prototyping.
+•	PoA approach: Reduces resource usage, ideal for small clusters or specialized networks (like Raspberry Pi).
+•	WASM-based: Enabling cross-language smart contract development.
+•	Modular: Swappable modules for networking (STOMP), storage (RocksDB), and EUTXO-like transactions.
+Current Goals
+1.	Provide a reference implementation for a small-scale, locally hosted blockchain.
+2.	Demonstrate a simple mempool and block creation with Merkle tree verification.
+3.	Offer a dashboard that anyone can use to test core blockchain features.
+Who is this for?
+•	Developers learning to create or extend a blockchain.
+•	Students exploring PoA consensus or Raspberry Pi–based blockchains.
+•	Anyone who wants a minimal WASM contract setup in Python.
+________________________________________
+System Architecture
+Below is a more detailed System Architecture overview—modeled for clarity and extensibility. It explains how Teserex’s PoA consensus, mempool, WASM runtime, and dashboard interact at a high level.
+High-Level Goals & Design Principles
+1.	Modular & Educational
+o	Demonstrates how a blockchain’s components (mempool, block creation, PoA, WASM) fit together in a clear, Python-based codebase.
+o	Encourages learning and prototyping rather than production-level performance or security.
+2.	Proof of Authority (PoA)
+o	Instead of CPU-intensive Proof of Work, Teserex automatically creates blocks at fixed time intervals.
+o	In a multi-node setup, recognized “authorities” can take turns or be selected to propose blocks.
+3.	Flexible WASM Smart Contracts
+o	Using [Wasmtime](https://github.com/bytecodealliance/wasmtime) to let contracts be written in Rust, C, AssemblyScript, etc.
+o	“Host functions” (e.g., host_buy_file()) are exposed to the WASM module for on-chain transactions or file reads.
+4.	Simple Mempool
+o	Inbound transactions go into a Python list.
+o	When a block is mined, all mempool transactions are included, and the mempool is cleared.
+5.	Dashboard-Focused
+o	A Flask-based dashboard (plus JSON APIs) so end-users can create accounts, send transactions, deploy/invoke contracts, and see results in near real-time.
+________________________________________
+Core Components
+1.	blockchain.py
+o	Blockchain class: Stores chain data in RocksDB (under data/chain_db).
+o	Maintains a mempool (self.mempool) for pending transactions.
+o	Has mine_block() for PoA mining—merges mempool TXs into a new block, updates chain_height.
+o	Provides methods like get_balance(did), mint(...), etc.
+2.	wasm_runtime.py
+o	Integrates Wasmtime to load and run .wasm contracts.
+o	deploy_contract(...) calculates a hash of .wasm bytes, stores them in RocksDB.
+o	execute_contract(...) instantiates the contract in Wasmtime, calls an exported function (e.g. buy_file()).
+o	Exposes “host functions” such as host_buy_file(), host_schedule_transfer() for the contract to interact with on-chain logic.
+3.	teserex_node.py (Flask)
+o	Launches the web server at 127.0.0.1:5000 by default.
+o	Defines routes like /create_account, /login, /send_transaction, /deploy_contract, /invoke_contract, etc.
+o	Maintains session-based logins for user DIDs.
+4.	functions/
+o	Helpers for transaction creation, account management, etc.
+o	transaction_function.py generates transaction dicts with a unique txid and optional encryption.
+5.	data/
+o	chain_db/ for RocksDB block storage.
+o	accounts/ for user account JSON files.
+o	data/temp/ can hold example files that contracts can reference or allow downloads for “purchased” items.
+6.	Optional p2p_network.py
+o	Illustrates how STOMP-based networking can broadcast blocks or transactions among multiple Teserex nodes.
+o	Currently a placeholder for more advanced multi-node setups.
+________________________________________
+Data Flow & Transaction Lifecycle
+1.	User Interaction
+o	The user logs in or creates an account (DID + password).
+o	Accesses a dashboard or hits REST endpoints.
+2.	Creating a Transaction
+o	User calls /send_transaction with JSON { "receiver": "...", "amount": <int>, "message": "..." }.
+o	The node uses transaction_function.py to create a TX dict with txid, adds it to Blockchain.mempool.
+3.	PoA Mining
+o	A background thread or loop in Blockchain (configured by block_time_interval_seconds) triggers mine_block().
+o	This function:
+1.	Reads all TXs from self.mempool.
+2.	Forms a new Block that includes them, computing a Merkle root.
+3.	Sets previous_hash to the last block’s block_hash.
+4.	Stores the block in RocksDB and increments chain_height.
+5.	Clears the mempool.
+4.	Viewing Balances
+o	The user can refresh /dashboard or call get_balance(did).
+o	The node scans all blocks in the chain to sum inbound/outbound transactions for that DID.
+5.	Smart Contract Flow (WASM)
+o	If the user calls /deploy_contract, .wasm bytes are hashed and stored in RocksDB.
+o	If the user invokes a function (e.g. /invoke_contract), execute_contract loads the code, sets up Wasmtime, calls the specified exported function, and runs any associated host functions (which may create transactions or record data).
+________________________________________
+Smart Contracts & Host Functions
+1.	Deploying a Contract
+o	/deploy_contract → node reads .wasm into memory, computes SHA-256 → stores in DB under b'contract:' + hash.
+2.	Invoking a Contract
+o	/invoke_contract with {"contract_hash": "...", "function_name": "..."} → loads the .wasm, instantiates in Wasmtime.
+o	The user’s DID (from the Flask session) is passed to the runtime, enabling contract logic that references the caller.
+3.	Key Host Functions
+o	host_buy_file(): Creates a TX from the buyer’s DID to the seller’s DID (hard-coded or contract-specified). Marks the buyer as “purchased” so the user can later download the file.
+o	host_schedule_transfer(): Sleeps or schedules a delayed transfer. Demonstrates scheduling logic in Python (though not a robust, production approach).
+________________________________________
+Consensus & Networking
+1.	Proof of Authority (Single-Node)
+o	Currently, a single node automatically mines blocks every X seconds.
+o	This is enough for local demos, Raspberry Pi clusters, or small development tests.
+2.	Multi-Node (Optional)
+o	If multiple nodes are used, each must be recognized as an authority.
+o	p2p_network.py with STOMP can replicate blocks and transactions.
+o	Additional code changes would be required for a robust multi-authority selection process.
+3.	Architecture Diagram (Conceptual)
+sql
+CopyEdit
+       +---------------------+                +---------------------+
+       |   FLASK DASHBOARD   |  HTTP/JSON     |    EXTERNAL APPS    |
+       +---------+-----------+     calls      +----------+----------+
+                 |                                     |
+                 v                                     v
+       +---------------------+                +---------------------+
+       |  TESEREX_NODE.PY   |<----> P2P <---->|   OTHER NODES       |
+       |   (Flask routes)   |   STOMP/TCP     |   (optional)        |
+       +---------+-----------+                +----------+----------+
+                 |  calls
+                 v
+       +---------------------+    calls   +---------------------+
+       |  BLOCKCHAIN.PY      |<----------| WASM_RUNTIME.PY      |
+       |   (PoA, mempool)    |           | (Host functions, etc.)|
+       +---------+-----------+           +----------+------------+
+                 |  R/W DB
+                 v
+       +---------------------+
+       |    ROCKSDB STORE    |
+       |  (chain_db folder)  |
+       +---------------------+
+•	Flask: Provides all HTTP endpoints and a user-friendly dashboard.
+•	Blockchain: Manages blocks, chain height, PoA mining, and mempool.
+•	WASM Runtime: Executes .wasm contracts with host functions.
+•	RocksDB: Persists data for blocks, contracts, chain state.
+________________________________________
+Where to Extend or Integrate
+•	Production-Grade PoA: You could implement a formal authority set, cryptographic node IDs, or BFT-like approaches.
+•	Gas Tracking: Expand “gas fee” logic to charge fees for transactions or contract calls and reward block producers.
+•	Better Mempool: Prioritize transactions by fee, limit block size, add mempool eviction, etc.
+•	Memory-Safe Smart Contracts: Allow passing strings or binary data from contracts back to the host environment robustly.
+•	Security:
+o	Rigorously validate transactions (prevent double-spends, check signatures).
+o	Add encryption at rest for block data.
+________________________________________
+Installation and Setup
+Page Name: Installation
+Requirements
+•	Ubuntu 24.10 (tested on Raspberry Pi 5, 8GB RAM)
+•	Python 3.10+ recommended
+•	Rust (optional, if compiling WASM contracts from source)
+•	STOMP broker (optional, if you want multi-node messaging)
+Quick Steps
+Clone the Repository
+bash
+CopyEdit
+git clone https://github.com/Teserex-Blockchain/Teserex-Blockchain.git
+cd Teserex-Blockchain
+Set Up Python Environment
+We provide a setup.sh script to create a virtual environment and install dependencies:
+bash
+CopyEdit
+chmod +x setup.sh
+./setup.sh
+This will:
+•	Create venv/
+•	Install packages from requirements.txt (Flask, RocksDict, Wasmtime, etc.)
+Run the Node
+bash
+CopyEdit
+source venv/bin/activate
+python teserex_node.py
+By default, it starts a local Flask server on 127.0.0.1:5000.
+Visit http://127.0.0.1:5000/ in a browser.
+requirements.txt
+text
+CopyEdit
+Flask==2.2.5
+pycryptodome==3.18.0
+rocksdict==0.3.23
+stomp.py==8.1.0
+requests==2.31.0
+PyYAML==6.0.2
+wasmtime==0.33.0
+cryptography==44.0.0
+Make sure each library is installed. If any issues arise on ARM (Raspberry Pi), try upgrading or reinstalling with pip.
+________________________________________
+Code Organization & Structure
+Page Name: Code-Structure
+Folder Layout
+bash
+CopyEdit
+teserex_blockchain2025/
+├── blockchain.py                # Core blockchain logic: blocks, chain DB, mempool
+├── wasm_runtime.py              # WASM integration (Wasmtime), host functions
+├── teserex_node.py             # Flask server & routes, main entry
+├── p2p_network.py               # STOMP-based P2P (optional)
+├── functions/
+│   ├── account_creation_function.py
+│   ├── account_management_function.py
+│   └── transaction_function.py
+├── dashboard_templates/
+│   ├── index.html
+│   ├── login.html
+│   ├── dashboard.html
+│   └── ...
+├── data/
+│   ├── chain_db/               # RocksDB storage for blocks
+│   ├── accounts/               # Account JSON files
+│   └── data/temp/              # Example file for "buy_file"
+├── contracts/
+│   ├── buy_file_contract/      # Example Rust contract source
+│   └── delayed_transfer_contract/
+├── requirements.txt
+├── setup.sh
+└── config.yaml
+High-Level Roles
+•	blockchain.py:
+o	Houses the Blockchain class with PoA mining, mempool, RocksDB logic, get_balance(), etc.
+•	wasm_runtime.py:
+o	Uses Wasmtime to load & run .wasm smart contracts.
+o	Defines host functions (like host_buy_file()) for contract calls.
+•	teserex_node.py:
+o	Main Flask routes for login, account creation, transaction sending, contract deployment/invocation, etc.
+o	Launches the node (bc = Blockchain(...)) and the web server.
+•	functions/:
+o	Helper modules for generating accounts (ECC keys), transaction creation, etc.
+•	dashboard_templates/:
+o	HTML templates for the Flask dashboard.
+•	contracts/:
+o	Example Rust contracts (e.g., buy_file_contract, delayed_transfer_contract).
+________________________________________
+Current Functionality & User Flow
+Page Name: Current-Functionality
+Core Features
+1.	PoA Mining
+o	A background thread mines a new block every block_time_interval_seconds (from config.yaml), even if no transactions exist.
+o	Mempool transactions are placed in each new block, generating a proper Merkle root.
+2.	Transactions & Mempool
+o	create_transaction(...) function appends new TXs to self.mempool.
+o	During mine_block(), all mempool TXs are included in the new block. The mempool is then cleared.
+3.	EUTXO-like Model
+o	Simplified approach referencing inputs & outputs, dynamic gas fee, etc.
+4.	WASM Smart Contracts
+o	Written in Rust or another language, compiled to .wasm.
+o	Deployed by storing .wasm bytes in RocksDB, keyed by a contract hash.
+o	Invoked with /invoke_contract, which runs the exported function in Wasmtime.
+5.	Dashboard
+o	Login with DID + password.
+o	See your balance & transaction history.
+o	Send transactions to another DID.
+o	Deploy or invoke a .wasm contract.
+o	Download a file if your DID purchased it via a contract.
+________________________________________
+Example User Flow (Sending Tokens)
+1.	Create an account → yields a DID like did:teserex:089583d9-....
+2.	Login → see your balance = 0.
+3.	Mint tokens to your DID or have a friend send you some. Wait for the next block to confirm.
+4.	Send Transaction to a friend’s DID. Next block confirms it. Your friend’s balance updates.
+Example User Flow (Buy File Contract)
+1.	Deploy the buy_file_contract.wasm.
+2.	Invoke function buy_file():
+o	The host function host_buy_file creates a transaction from your DID to a seller’s DID (e.g., did:teserex:222).
+o	It also logs the file content or marks you as “purchased.”
+3.	Block Confirmation: The next block includes that transaction, deducting tokens from your account.
+4.	Download: You can now access a route that checks if your DID is in purchased_files, returning the file if so.
+Security Measures
+•	ECC keys for user accounts (via pycryptodome).
+•	RocksDB for fast, local block storage.
+•	AES encryption for transaction messages.
+•	PoA restricted to authorized nodes (in config).
+•	Currently a demo system; does not claim advanced consensus safety for production.
+________________________________________
+API Calls
+Page Name: API-Reference
+Though the dashboard uses forms, Teserex also supports JSON-based API calls so external applications can integrate. Major endpoints:
+1.	POST /create_account
+o	Creates a new DID + key pair.
+o	Body:
+json
+CopyEdit
+{
+  "name": "...",
+  "email": "...",
+  "password": "..."
+}
+2.	POST /login
+o	Sets a session with your DID if password matches.
+3.	GET /dashboard
+o	Returns the HTML dashboard (balance, transaction history).
+4.	POST /send_transaction
+o	Body:
+json
+CopyEdit
+{
+  "receiver": "...",
+  "amount": 10,
+  "message": "hello"
+}
+o	Creates a TX in mempool with sender = the DID in session.
+5.	POST /mint
+o	Body:
+json
+CopyEdit
+{
+  "to_did": "...",
+  "amount": 50
+}
+o	Enqueues a mint transaction for next block.
+6.	GET /blocks
+o	Returns JSON array of all blocks in the chain.
+7.	POST /deploy_contract
+o	Body:
+json
+CopyEdit
+{
+  "contract_path": "contracts/buy_file_contract.wasm",
+  "contract_name": "buy_file_contract"
+}
+o	Reads .wasm bytes, stores them in RocksDB, returns {"contract_hash": "..."}.
+8.	POST /invoke_contract
+o	Body:
+json
+CopyEdit
+{
+  "contract_hash": "...",
+  "function_name": "..."
+}
+o	Runs the exported function in the WASM.
+o	Passes your DID as the “buyer” for host calls like host_buy_file.
+9.	GET /download_file
+o	Returns 2025_jan_14.txt if your DID is recognized in purchased_files.
+10.	GET /search_tx?txid=...
+o	Searches all blocks for a transaction with matching txid, returns JSON or 404.
+________________________________________
+Future Development
+Page Name: Future-Development
+1.	Advanced Security
+o	Permissioned Node Registry: On-chain list of authorized PoA block producers. Each node must sign with a valid registry signature.
+o	Gas Metering in WASM: Use Wasmtime “fuel” or a metering pass to prevent infinite loops, charge real fees.
+o	Memory-safe Smart Contracts: Expand the host environment to handle string pointers, returning data from the contract.
+o	Encryption at Rest: Possibly store block data encrypted or leverage OS-level encryption (e.g., LUKS).
+2.	Additional Features
+o	Role-based Access for minted tokens.
+o	Multiple contract instances referencing each other.
+o	IPFS integration for large file references.
+3.	Feature Refinement
+o	Better transaction validation (UTXO checks, double-spend logic).
+o	Multi-threaded or multi-process node architecture.
+o	DTN / Satellite networking (original Teserex concept) for remote or offline environments.
+________________________________________
+Bug Reporting
+Page Name: Bug-Reporting
+We have a dedicated bug reporting tool. Please:
+1.	Open an Issue in the GitHub repo with [Bug] in the title.
+2.	Provide:
+o	Steps to reproduce (clear and minimal).
+o	Log outputs (copy from terminal).
+o	System environment (Python version, OS version, etc.).
+Or use the external bug tracker link (if provided).
+We welcome bug reports, feature requests, or clarifications regarding Teserex’s PoA approach, WASM usage, or front-end dashboard.
+Questions or Contributions
+•	Open an Issue or Pull Request on our GitHub.
+•	We accept improvements to security, clarity, new WASM host calls, etc.
