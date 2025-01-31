@@ -211,7 +211,7 @@ Make sure each library is installed. If any issues arise on ARM (Raspberry Pi), 
 teserex_blockchain2025/
 ├── blockchain.py         # Core blockchain logic: blocks, chain DB, mempool
 ├── wasm_runtime.py       # WASM integration (Wasmtime), host functions
-├── teserex_node.py      # Flask server & routes, main entry
+├── teserex_node.py       # Flask server & routes, main entry
 ├── p2p_network.py        # STOMP-based P2P (optional)
 ├── functions/
 │   ├── account_creation_function.py
