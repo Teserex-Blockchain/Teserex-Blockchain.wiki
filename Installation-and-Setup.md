@@ -30,13 +30,15 @@ This will:
 
 ```
 Flask==2.2.5
-pycryptodome==3.18.0
 rocksdict==0.3.23
 stomp.py==8.1.0
 requests==2.31.0
 PyYAML==6.0.2
-wasmtime==0.33.0
-cryptography==44.0.0
+wasmer==1.1.0
+wasmtime==29.0.0
+maturin==1.8.1
+pytest==8.3.4
+pycryptodome==3.21.0
 ```
 Make sure each library is installed. If any issues arise on ARM (Raspberry Pi), try upgrading or reinstalling with `pip`.
 
