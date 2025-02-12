@@ -40,7 +40,16 @@ cryptography==44.0.0
 ```
 Make sure each library is installed. If any issues arise on ARM (Raspberry Pi), try upgrading or reinstalling with `pip`.
 
-4. Run the Node
+4. Test if the Blockchain Installation was Successful 
+
+`source venv/bin/activate`
+
+`pytest tests`
+
+The result will show if the blockchain is able to run. 
+_Note: running this command clears the resets the ledger and accounts_
+
+5. Run the Node
 
 `source venv/bin/activate`
 
