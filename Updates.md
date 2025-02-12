@@ -17,3 +17,8 @@ _**Removed**_
 
 - None
 
+
+
+# Suggestions & Bugs
+
+Please report suggestions and bugs [Report](https://docs.google.com/forms/d/1PTqhcCd02JJXStvyWQjjuOBqH2StJKaF88ZOsOlnYFc/edit) 
